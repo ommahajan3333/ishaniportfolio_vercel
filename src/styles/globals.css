@@ -1,0 +1,350 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme colours as RGB channels (so Tailwind opacity modifiers work: bg-ink/10).
+   Light is the default; [data-theme='dark'] on <html> switches everything. */
+:root {
+  --paper: 250 246 239; /* warm white */
+  --ink: 42 33 27; /* coffee black */
+  --graphite: 110 98 90;
+  --rule: 230 221 208;
+  --accent: 217 138 0; /* warm amber: the main character */
+  --accent-ink: 154 86 0; /* amber dark enough for text on warm white */
+  --second: 242 194 48; /* yellow: hover and highlight */
+  --on-accent: 42 33 27;
+  --pop: 234 108 10; /* orange: proximity highlight on key points */
+  --pop-ink: 184 74 0; /* orange dark enough for text */
+  --footer: 34 26 21;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --paper: 28 22 18; /* coffee black */
+  --ink: 243 235 223; /* warm white */
+  --graphite: 168 154 140;
+  --rule: 58 48 41;
+  --accent: 240 160 32;
+  --accent-ink: 245 176 74;
+  --second: 247 209 84;
+  --on-accent: 28 22 18;
+  --pop: 255 135 40;
+  --pop-ink: 255 170 80;
+  --footer: 18 13 10;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    margin: 0;
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-medium;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  ::selection {
+    background: rgb(var(--second) / 0.5);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+  code {
+    @apply rounded bg-ink/[0.06] px-1.5 py-0.5 text-[0.9em];
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  /* Each home section starts with a hairline rule, like a new table in a report.
+     Margins instead of padding so the rule is exactly as wide as the content (matches .wrap). */
+  .section {
+    @apply mx-auto border-t border-rule py-14 md:py-20;
+    width: calc(100% - 2.5rem);
+    max-width: 68rem;
+  }
+  @media (min-width: 640px) {
+    .section {
+      width: calc(100% - 4rem);
+    }
+  }
+  .section-title {
+    @apply text-4xl sm:text-5xl;
+  }
+  /* Long-form reading text */
+  .prose-serif {
+    @apply font-serif text-lg leading-relaxed;
+    max-width: 66ch;
+  }
+
+  /* Buttons: a yellow fill sweeps in from the left on hover */
+  .btn,
+  .btn-line {
+    @apply inline-flex items-center gap-2 rounded px-5 py-3 text-[15px] font-medium;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 0.35s var(--ease), color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .btn {
+    @apply bg-accent text-on-accent;
+    background-image: linear-gradient(rgb(var(--second)), rgb(var(--second)));
+  }
+  .btn-line {
+    @apply border border-ink/25 text-ink;
+    background-image: linear-gradient(rgb(var(--ink) / 0.08), rgb(var(--ink) / 0.08));
+  }
+  .btn:hover,
+  .btn-line:hover {
+    background-size: 100% 100%;
+  }
+  .btn-line:hover {
+    @apply border-accent;
+  }
+  .btn:active,
+  .btn-line:active {
+    transform: translateY(1px);
+  }
+
+  .link {
+    @apply text-accent-ink underline decoration-accent-ink/30 underline-offset-4 transition-colors;
+  }
+  .link:hover {
+    @apply decoration-accent-ink;
+  }
+
+  /* Underline that draws from the left; on its own hover or its .group's hover */
+  .u-grow {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.35s var(--ease);
+  }
+  .u-grow:hover,
+  .group:hover .u-grow,
+  [aria-current] > .u-grow {
+    background-size: 100% 2px;
+  }
+
+  /* Section headings: a yellow marker stroke slides under the words on hover */
+  .h-mark {
+    background: linear-gradient(rgb(var(--second)), rgb(var(--second))) 0 92% / 0 0.22em no-repeat;
+    transition: background-size 0.45s var(--ease);
+  }
+  .h-mark:hover {
+    background-size: 100% 0.22em;
+  }
+}
+
+/* ---------- Hero ---------- */
+@keyframes rise {
+  from { transform: translateY(105%); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes fig-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.load-rise {
+  animation: rise 0.9s var(--ease) backwards;
+}
+.load-fade {
+  animation: fade-up 0.8s var(--ease) backwards;
+}
+/* `backwards` (not `both`) so the hover transform works once the entrance is over */
+.people .fig {
+  fill: rgb(var(--ink));
+  transform-box: fill-box;
+  animation: fig-in 0.5s var(--ease) backwards;
+  transition: fill 0.6s ease, transform 0.25s var(--ease);
+}
+.people .fig[data-on] {
+  fill: rgb(var(--accent));
+}
+.people .fig:hover {
+  fill: rgb(var(--second));
+  transform: translateY(-4px);
+}
+
+/* ---------- Proximity pop (see hooks/usePop.js) ----------
+   --near goes from 0 (cursor far) to 1 (cursor on it). Everything below is driven by it,
+   so items light up gradually as the cursor approaches, not only on exact hover. */
+[data-pop] {
+  --near: 0;
+  border-radius: 4px;
+  transform: scale(calc(1 + var(--near) * 0.035));
+  transform-origin: left center;
+  background-color: rgb(var(--pop) / calc(var(--near) * 0.13));
+  box-shadow: inset 3px 0 0 rgb(var(--pop) / var(--near));
+  transition: transform 0.2s var(--ease), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* inline items (skills) get an underline instead of the side bar */
+[data-pop='chip'] {
+  box-shadow: inset 0 -2px 0 rgb(var(--pop) / var(--near));
+  transform-origin: center;
+}
+/* secondary text warms up to full ink */
+.pop-text {
+  color: color-mix(in srgb, rgb(var(--ink)) calc(var(--near) * 100%), rgb(var(--graphite)));
+}
+/* titles turn orange and a yellow underline draws in */
+.pop-title {
+  color: color-mix(in srgb, rgb(var(--pop-ink)) calc(var(--near) * 100%), rgb(var(--ink)));
+  background: linear-gradient(rgb(var(--second)), rgb(var(--second))) 0 96% / calc(var(--near) * 100%) 0.2em no-repeat;
+}
+
+/* ---------- Manifesto block texture: fine grain over the amber ---------- */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.25 0 0 0 0 0 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* signal running along a lit path in the manifesto network (pathLength = 100) */
+@keyframes signal {
+  from { stroke-dashoffset: 8; }
+  to { stroke-dashoffset: -100; }
+}
+.signal {
+  stroke-dasharray: 8 92;
+  stroke-dashoffset: 8;
+  animation: signal 3.3s linear infinite;
+}
+
+/* ---------- Footer dashboard strip ---------- */
+.dash .mark {
+  transform-box: fill-box;
+  transition: fill 0.25s ease, fill-opacity 0.25s ease, transform 0.25s var(--ease);
+}
+.dash .mark:hover {
+  fill: rgb(var(--second));
+  fill-opacity: 1;
+}
+.dash rect.grow:hover {
+  transform: translateY(-3px);
+}
+/* charts build in once the footer scrolls into view (data-in comes from useReveal) */
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.dash .grow {
+  transform-origin: bottom;
+}
+.dash .grow-x {
+  transform-origin: center;
+}
+[data-in] .dash .grow {
+  animation: grow-y 0.7s var(--ease) backwards;
+}
+[data-in] .dash .grow-x {
+  animation: grow-x 0.6s var(--ease) backwards;
+}
+[data-in] .dash .fade-in {
+  animation: fade-in 0.5s ease backwards;
+}
+
+/* ---------- Pictograms in the work index react to their row's hover ---------- */
+.pg-flag,
+.pg-arrow,
+.pg-shrink {
+  transform-box: fill-box;
+  transition: fill 0.4s ease, transform 0.45s var(--ease);
+}
+.group:hover .pg-flag {
+  fill: rgb(var(--accent));
+}
+/* touch screens cannot hover: show the signal all the time */
+@media (hover: none) {
+  .pg-flag {
+    fill: rgb(var(--accent));
+  }
+}
+.group:hover .pg-arrow {
+  transform: translateX(8px);
+}
+.pg-shrink {
+  transform-origin: center;
+}
+.group:hover .pg-shrink {
+  transform: scale(0.86);
+}
+.pg-bar {
+  transform-box: fill-box;
+  transform-origin: left;
+}
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+}
+.group:hover .pg-bar {
+  animation: bar-fill 0.5s var(--ease) backwards;
+}
+@keyframes draw {
+  from { stroke-dashoffset: 80; }
+}
+.pg-check {
+  stroke-dasharray: 80;
+}
+.group:hover .pg-check {
+  animation: draw 0.6s var(--ease);
+}
+
+/* ---------- Scroll reveal (see hooks/useReveal.js) ---------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+[data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-pop] {
+    transform: none;
+  }
+}
